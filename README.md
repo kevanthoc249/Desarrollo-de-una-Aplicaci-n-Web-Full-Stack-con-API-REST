@@ -18,12 +18,19 @@ Gestión de libros de una biblioteca: listar, registrar, editar y eliminar (CRUD
 ## Estructura
 
 ```
-biblioteca-fullstack/
+Desarrollo-de-una-Aplicaci-n-Web-Full-Stack-con-API-REST/
+├── README.md
+├── .gitignore                         # excluye .env y node_modules
 ├── docker-compose.yml                 # levanta db + backend + frontend
+├── documentacion/
+│   ├── Informe_Biblioteca.docx
+│   ├── Presentacion_Biblioteca.pptx
+│   └── capturas/                      # pruebas de Postman y acceso por IP
 ├── database/
 │   └── biblioteca.sql                 # crea la BD, la tabla libros y datos de prueba
 ├── backend/
 │   ├── Dockerfile                     # imagen del backend (Node 20)
+│   ├── .dockerignore
 │   ├── package.json
 │   ├── .env.example                   # copiar como .env
 │   └── src/
@@ -46,6 +53,8 @@ biblioteca-fullstack/
 └── postman/
     └── API_Biblioteca.postman_collection.json
 ```
+
+Cada parte se sube en su propia rama (`documentacion`, `backend`, `frontend`, ...) y se une a `main` con un Pull Request.
 
 ## Cómo ejecutarlo
 
