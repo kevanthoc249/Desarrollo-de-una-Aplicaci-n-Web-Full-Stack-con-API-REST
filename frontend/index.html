@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca | Gestión de Libros</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor encabezado__contenido">
+      <div class="marca">
+        <span class="marca__icono" aria-hidden="true">📚</span>
+        <div>
+          <h1 class="marca__titulo">Biblioteca</h1>
+          <p class="marca__subtitulo">Sistema de gestión de libros</p>
+        </div>
+      </div>
+      <div class="resumen" aria-label="Resumen del catálogo">
+        <div class="resumen__item">
+          <span class="resumen__numero" id="totalTitulos">0</span>
+          <span class="resumen__texto">títulos</span>
+        </div>
+        <div class="resumen__item">
+          <span class="resumen__numero" id="totalEjemplares">0</span>
+          <span class="resumen__texto">ejemplares</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor principal">
+    <!-- Formulario de registro / edición -->
+    <section class="tarjeta formulario" aria-labelledby="tituloFormulario">
+      <h2 class="tarjeta__titulo" id="tituloFormulario">Registrar libro</h2>
+
+      <form id="formLibro" novalidate>
+        <input type="hidden" id="libroId">
+
+        <div class="campo">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" maxlength="150" placeholder="Ej. Cien años de soledad">
+          <small class="campo__error" id="error-titulo"></small>
+        </div>
+
+        <div class="campo">
+          <label for="autor">Autor</label>
+          <input type="text" id="autor" name="autor" maxlength="100" placeholder="Ej. Gabriel García Márquez">
+          <small class="campo__error" id="error-autor"></small>
+        </div>
+
+        <div class="campo">
+          <label for="isbn">ISBN</label>
+          <input type="text" id="isbn" name="isbn" maxlength="17" placeholder="10 o 13 dígitos">
+          <small class="campo__error" id="error-isbn"></small>
+        </div>
+
+        <div class="campo">
+          <label for="genero">Género</label>
+          <select id="genero" name="genero">
+            <option value="">Seleccione…</option>
+            <option>Novela</option>
+            <option>Cuento</option>
+            <option>Poesía</option>
+            <option>Ensayo</option>
+            <option>Ciencia</option>
+            <option>Tecnología</option>
+            <option>Historia</option>
+            <option>Biografía</option>
+            <option>Infantil</option>
+            <option>Otro</option>
+          </select>
+          <small class="campo__error" id="error-genero"></small>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="anio_publicacion">Año de publicación</label>
+            <input type="text" inputmode="numeric" id="anio_publicacion" name="anio_publicacion" maxlength="4" autocomplete="off" placeholder="Ej. 1967">
+            <small class="campo__error" id="error-anio_publicacion"></small>
+          </div>
+          <div class="campo">
+            <label for="stock">Stock</label>
+            <input type="text" inputmode="numeric" id="stock" name="stock" maxlength="5" autocomplete="off" placeholder="Ej. 5">
+            <small class="campo__error" id="error-stock"></small>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <button type="submit" class="boton boton--primario" id="btnGuardar">Guardar libro</button>
+          <button type="button" class="boton boton--secundario" id="btnCancelar" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Listado -->
+    <section class="tarjeta listado" aria-labelledby="tituloListado">
+      <div class="listado__cabecera">
+        <h2 class="tarjeta__titulo" id="tituloListado">Catálogo</h2>
+        <input type="search" id="buscador" class="buscador" placeholder="Buscar por título, autor o ISBN" aria-label="Buscar libros">
+      </div>
+
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>ISBN</th>
+              <th>Género</th>
+              <th class="num">Año</th>
+              <th class="num">Stock</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+      <p class="estado" id="estadoTabla">Cargando libros…</p>
+    </section>
+  </main>
+
+  <!-- Diálogo de confirmación para eliminar -->
+  <div class="modal" id="modalEliminar" hidden>
+    <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <h3 id="modalTitulo">¿Eliminar libro?</h3>
+      <p id="modalTexto"></p>
+      <div class="acciones">
+        <button type="button" class="boton boton--peligro" id="btnConfirmarEliminar">Eliminar</button>
+        <button type="button" class="boton boton--secundario" id="btnCancelarEliminar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificaciones -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/validaciones.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
