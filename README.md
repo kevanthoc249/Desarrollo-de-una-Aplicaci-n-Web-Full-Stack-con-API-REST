@@ -74,7 +74,7 @@ Se crean tres contenedores que se comunican por **nombre**, no por IP ni `localh
 | `biblioteca_backend` | API Node.js + Express; se conecta a la base como `db:3306` | `http://localhost:3001/api/libros` (solo este equipo) |
 | `biblioteca_db` | MySQL 8; carga `database/biblioteca.sql` la primera vez | `127.0.0.1:3307` (solo este equipo, para MySQL Workbench) |
 
-- **Abrir la aplicación:** <http://localhost:8080>.
+- **Abrir la aplicación:** <http://localhost:8080>. La tabla se actualiza sola cada 2 segundos: si otra persona registra, edita o elimina un libro, se ve sin recargar la página.
 - **Desde otro equipo de la misma red:** `http://IP_DEL_EQUIPO:8080` (ver la IP con `ipconfig`; en Windows hay que permitir el puerto 8080 en el firewall). Solo se ve el frontend: el backend y la base no son accesibles desde la red.
 - **MySQL Workbench:** host `127.0.0.1`, puerto `3307`, usuario `root`, contraseña `biblioteca123` (se cambia con la variable `DB_PASSWORD`).
 - **Apagar:** `docker compose down`. Para borrar también los datos: `docker compose down -v`.
@@ -125,10 +125,12 @@ Formato de respuesta:
 
 ```json
 { "ok": true, "mensaje": "Libro registrado correctamente", "data": { "id": 11, "...": "..." } }
-{ "ok": false, "mensaje": "Datos inválidos", "errores": [ { "campo": "stock", "mensaje": "El stock debe estar entre 0 y 10000" } ] }
+{ "ok": false, "mensaje": "Datos inválidos", "errores": [ { "campo": "stock", "mensaje": "El stock debe estar entre 1 y 10000" } ] }
 ```
 
 ## Validaciones (frontend y backend)
+
+En el formulario, los campos año, stock e ISBN solo dejan escribir dígitos (el ISBN admite también guiones y X).
 
 | Campo | Regla |
 | --- | --- |
@@ -137,7 +139,7 @@ Formato de respuesta:
 | isbn | Obligatorio, 10 o 13 dígitos (se aceptan guiones), único |
 | genero | Obligatorio, uno de: Novela, Cuento, Poesía, Ensayo, Ciencia, Tecnología, Historia, Biografía, Infantil, Otro |
 | anio_publicacion | Obligatorio, entero entre 1450 y el año actual |
-| stock | Obligatorio, entero entre 0 y 10000 |
+| stock | Obligatorio, entero entre 1 y 10000 al registrar (al editar se permite 0, libro agotado) |
 
 ## Pruebas con Postman
 
