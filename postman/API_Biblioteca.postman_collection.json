@@ -1,0 +1,926 @@
+{
+  "info": {
+    "_postman_id": "b1b1b1b1-0000-4000-8000-000000000001",
+    "name": "API REST Biblioteca - Pruebas CRUD",
+    "description": "Pruebas de la API REST de la Biblioteca (Programación Web - ESPE, NRC 36875).\n\nEjecutar en orden con el Collection Runner. Requiere el sistema encendido con Docker (docker compose up -d --build); el backend queda en http://localhost:3001 solo para este PC. Sin Docker: npm start en backend/ y cambiar la variable baseUrl a http://localhost:3000/api.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Casos correctos",
+      "item": [
+        {
+          "name": "1. GET - Listar todos los libros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve un arreglo de libros\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.true;",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "    pm.expect(json.total).to.eql(json.data.length);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "Devuelve todos los libros registrados."
+          },
+          "response": []
+        },
+        {
+          "name": "2. POST - Registrar un libro",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Genera un ISBN de 13 dígitos aleatorio para no repetir",
+                  "const aleatorio = Math.floor(Math.random() * 1e10).toString().padStart(10, \"0\");",
+                  "pm.collectionVariables.set(\"isbnNuevo\", \"978\" + aleatorio);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve el libro creado con id\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.true;",
+                  "    pm.expect(json.data).to.have.property(\"id\");",
+                  "    pm.expect(json.data.titulo).to.eql(\"El túnel\");",
+                  "    pm.collectionVariables.set(\"libroId\", json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "Registra un libro nuevo. Guarda su id en la variable libroId para las siguientes pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"El túnel\",\n  \"autor\": \"Ernesto Sabato\",\n  \"isbn\": \"{{isbnNuevo}}\",\n  \"genero\": \"Novela\",\n  \"anio_publicacion\": 1948,\n  \"stock\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. GET - Consultar un libro por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve el libro solicitado\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(String(json.data.id)).to.eql(String(pm.collectionVariables.get(\"libroId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{libroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{libroId}}"
+              ]
+            },
+            "description": "Consulta el libro creado en la prueba anterior."
+          },
+          "response": []
+        },
+        {
+          "name": "4. PUT - Actualizar un libro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Los datos se actualizaron\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.titulo).to.eql(\"El túnel (edición conmemorativa)\");",
+                  "    pm.expect(json.data.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{libroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{libroId}}"
+              ]
+            },
+            "description": "Actualiza todos los campos del libro creado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"El túnel (edición conmemorativa)\",\n  \"autor\": \"Ernesto Sabato\",\n  \"isbn\": \"{{isbnNuevo}}\",\n  \"genero\": \"Novela\",\n  \"anio_publicacion\": 1948,\n  \"stock\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. DELETE - Eliminar un libro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Confirma la eliminación\", function () {",
+                  "    pm.expect(pm.response.json().ok).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{libroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{libroId}}"
+              ]
+            },
+            "description": "Elimina el libro creado."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Casos de error",
+      "item": [
+        {
+          "name": "6. GET - Libro inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "999999"
+              ]
+            },
+            "description": "Consulta un id que no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "7. GET - Id no numérico (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "abc"
+              ]
+            },
+            "description": "El id debe ser un entero positivo."
+          },
+          "response": []
+        },
+        {
+          "name": "8. POST - Campos vacíos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Informa los 6 campos con error\", function () {",
+                  "    pm.expect(pm.response.json().errores).to.have.lengthOf(6);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "Todos los campos son obligatorios.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"\",\n  \"autor\": \"\",\n  \"isbn\": \"\",\n  \"genero\": \"\",\n  \"anio_publicacion\": \"\",\n  \"stock\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. POST - Datos inválidos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo autor\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"autor\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo isbn\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"isbn\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo genero\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"genero\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo anio_publicacion\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"anio_publicacion\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo stock\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"stock\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "Autor con números, ISBN corto, género fuera de la lista, año futuro y stock negativo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Libro de prueba\",\n  \"autor\": \"Autor 123\",\n  \"isbn\": \"12345\",\n  \"genero\": \"Terror\",\n  \"anio_publicacion\": 3000,\n  \"stock\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. POST - Tipos de dato incorrectos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo anio_publicacion\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"anio_publicacion\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo stock\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"stock\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "El año llega como texto y el stock como decimal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Rayuela\",\n  \"autor\": \"Julio Cortázar\",\n  \"isbn\": \"9788437604573\",\n  \"genero\": \"Novela\",\n  \"anio_publicacion\": \"1963\",\n  \"stock\": 2.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. POST - ISBN duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo isbn\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"isbn\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "El ISBN 9780307474728 ya existe en los datos de prueba del script SQL.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Cien años de soledad\",\n  \"autor\": \"Gabriel García Márquez\",\n  \"isbn\": \"9780307474728\",\n  \"genero\": \"Novela\",\n  \"anio_publicacion\": 1967,\n  \"stock\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. POST - JSON mal formado (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "description": "El cuerpo no es un JSON válido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"titulo\": \"Sin cerrar\", ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13. PUT - Libro inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "999999"
+              ]
+            },
+            "description": "Intenta actualizar un id que no existe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"No existe\",\n  \"autor\": \"Nadie Nadie\",\n  \"isbn\": \"9789999999999\",\n  \"genero\": \"Otro\",\n  \"anio_publicacion\": 2000,\n  \"stock\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14. PUT - Datos inválidos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo titulo\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"titulo\");",
+                  "});",
+                  "pm.test(\"Informa el error del campo anio_publicacion\", function () {",
+                  "    const campos = pm.response.json().errores.map(e => e.campo);",
+                  "    pm.expect(campos).to.include(\"anio_publicacion\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "1"
+              ]
+            },
+            "description": "Título muy corto y año anterior a 1450.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"A\",\n  \"autor\": \"Gabriel García Márquez\",\n  \"isbn\": \"9780307474728\",\n  \"genero\": \"Novela\",\n  \"anio_publicacion\": 1200,\n  \"stock\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15. DELETE - Libro inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "999999"
+              ]
+            },
+            "description": "Intenta eliminar un id que no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "16. DELETE - Libro ya eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/{{libroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "{{libroId}}"
+              ]
+            },
+            "description": "Vuelve a eliminar el libro borrado en la prueba 5."
+          },
+          "response": []
+        },
+        {
+          "name": "17. GET - Ruta inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve ok = false y un mensaje\", function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.be.false;",
+                  "    pm.expect(json.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/autores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "description": "Ruta que no existe en la API."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api"
+    },
+    {
+      "key": "libroId",
+      "value": ""
+    },
+    {
+      "key": "isbnNuevo",
+      "value": ""
+    }
+  ]
+}
