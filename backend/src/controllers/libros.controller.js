@@ -1,6 +1,6 @@
 // Controlador de la entidad Libro: lógica de cada endpoint CRUD
 const pool = require('../config/db');
-const { validarLibro, normalizarLibro, validarId } = require('../validators/libro.validator');
+const { validarLibro, normalizarLibro, validarId, STOCK_MINIMO_REGISTRO } = require('../validators/libro.validator');
 
 const CAMPOS = 'id, titulo, autor, isbn, genero, anio_publicacion, stock, fecha_registro';
 
@@ -47,7 +47,7 @@ async function obtenerLibro(req, res, next) {
 
 // POST /api/libros  -> 201 creado | 400 datos inválidos | 409 ISBN duplicado
 async function crearLibro(req, res, next) {
-  const errores = validarLibro(req.body);
+  const errores = validarLibro(req.body, { stockMinimo: STOCK_MINIMO_REGISTRO });
   if (errores.length > 0) return datosInvalidos(res, errores);
 
   const libro = normalizarLibro(req.body);
