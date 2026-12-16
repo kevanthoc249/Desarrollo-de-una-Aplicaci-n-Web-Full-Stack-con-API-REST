@@ -8,11 +8,13 @@ const GENEROS = [
 
 const ANIO_MINIMO = 1450; // invención de la imprenta
 const STOCK_MAXIMO = 10000;
+// Al registrar un libro el stock mínimo es 1; al editar se permite 0 (agotado)
+const STOCK_MINIMO_REGISTRO = 1;
 
 const esTexto = (v) => typeof v === 'string';
 const esEntero = (v) => Number.isInteger(v);
 
-function validarLibro(datos) {
+function validarLibro(datos, { stockMinimo = 0 } = {}) {
   const errores = [];
 
   if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) {
@@ -64,13 +66,13 @@ function validarLibro(datos) {
     errores.push({ campo: 'anio_publicacion', mensaje: `El año debe estar entre ${ANIO_MINIMO} y ${anioActual}` });
   }
 
-  // stock: entero entre 0 y 10000
+  // stock: entero entre stockMinimo y 10000
   if (stock === undefined || stock === null || stock === '') {
     errores.push({ campo: 'stock', mensaje: 'El stock es obligatorio' });
   } else if (!esEntero(stock)) {
     errores.push({ campo: 'stock', mensaje: 'El stock debe ser un número entero' });
-  } else if (stock < 0 || stock > STOCK_MAXIMO) {
-    errores.push({ campo: 'stock', mensaje: `El stock debe estar entre 0 y ${STOCK_MAXIMO}` });
+  } else if (stock < stockMinimo || stock > STOCK_MAXIMO) {
+    errores.push({ campo: 'stock', mensaje: `El stock debe estar entre ${stockMinimo} y ${STOCK_MAXIMO}` });
   }
 
   return errores;
@@ -93,4 +95,4 @@ function validarId(id) {
   return /^\d+$/.test(String(id)) && Number(id) > 0;
 }
 
-module.exports = { validarLibro, normalizarLibro, validarId, GENEROS };
+module.exports = { validarLibro, normalizarLibro, validarId, GENEROS, STOCK_MINIMO_REGISTRO };
