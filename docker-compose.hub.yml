@@ -1,0 +1,41 @@
+# Levanta el sistema usando las imágenes de Docker Hub (no necesita el código fuente)
+# Uso: docker compose -f docker-compose.hub.yml up -d
+name: biblioteca-hub
+
+services:
+  db:
+    image: kachalan/biblioteca-db:latest
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-biblioteca123}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    image: kachalan/biblioteca-backend:latest
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-biblioteca123}
+      DB_NAME: biblioteca_db
+      DB_ALLOW_PUBLIC_KEY: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: kachalan/biblioteca-frontend:latest
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db_data:
